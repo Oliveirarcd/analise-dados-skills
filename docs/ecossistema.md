@@ -67,6 +67,16 @@ As regras adotadas estão reescritas em [visualizacao-e-entrega.md](../skills/an
 | [21st-dev/magic-mcp](https://github.com/21st-dev/magic-mcp) | descartar | componentes React; o painel é um HTML único que abre sem internet | ISC | — |
 | [Jpisnice/shadcn-ui-mcp-server](https://github.com/Jpisnice/shadcn-ui-mcp-server) | descartar | componentes React | MIT | — |
 
+## Gráficos e mapas 3D
+
+Bibliotecas opcionais para HTML sob medida, com versões fixadas no [guia](../skills/dashboard-html/references/visualizacoes-3d.md). O navegador executa os arquivos de distribuição sem instalador, hook ou conta. Para uso offline, forneça esses arquivos localmente. As bibliotecas e os tiles ficam fora do pacote da skill. JavaScript recebe números e coordenadas já validados e formata a exibição em português.
+
+| Projeto | Veredito | Uso aqui | Licença | Revisar em |
+|---|---|---|---|---|
+| [visgl/deck.gl](https://github.com/visgl/deck.gl) | adotar | GeoJSON extrudado em mapas interativos com WebGL 2. Versão 9.4.2 | MIT | 12/02/2027 |
+| [apache/echarts](https://github.com/apache/echarts) | adotar | Base do gráfico 3D. Versão 5.6.0 para compatibilidade com ECharts GL | Apache-2.0 | 12/02/2027 |
+| [ecomfe/echarts-gl](https://github.com/ecomfe/echarts-gl) | adotar | Extensão WebGL 2.0.9 para carregar séries 3D com ECharts 5 | BSD-3-Clause no repositório. Metadados do npm indicam MIT | 12/02/2027 |
+
 ## Fora do escopo
 
 | Projeto | Veredito | Motivo | Licença | Revisar em |

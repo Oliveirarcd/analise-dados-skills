@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vendas por loja em 3D</title>
+<style>
+  :root { color-scheme: light dark; --fundo: #f2f6fa; --painel: #fff; --texto: #192b41; --linha: #b8cadb; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fundo: #101c2b; --painel: #192b41; --texto: #eff5fb; --linha: #627d96; }
+  }
+  body { margin: 0; background: var(--fundo); color: var(--texto); font: 1rem/1.5 system-ui, sans-serif; }
+  main { max-width: 72rem; margin: auto; padding: clamp(.8rem, 3vw, 2rem); }
+  h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.5rem); }
+  h2 { margin: 0; font-size: 1.2rem; }
+  p { margin: .4rem 0 1rem; }
+  .visuais { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 29rem), 1fr)); gap: 1rem; }
+  section { min-width: 0; background: var(--painel); border: 1px solid var(--linha); border-radius: .75rem; padding: .85rem; }
+  .area { position: relative; height: clamp(17rem, 56vw, 23rem); }
+  .area[hidden] { display: none; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  caption { text-align: left; font-weight: 700; padding: 1rem 0 .4rem; }
+  td, th { padding: .45rem .2rem; text-align: right; border-bottom: 1px solid var(--linha); }
+  td:first-child, th:first-child { text-align: left; }
+  @media print { .visuais { display: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Vendas por loja em 3D</h1>
+  <p>Amostra sintética com três lojas e áreas ilustrativas.</p>
+  <div class="visuais">
+    <section aria-labelledby="titulo-grafico">
+      <h2 id="titulo-grafico">Dispersão de vendas</h2>
+      <p>Arraste para girar. X mostra vendas, Y itens por venda e Z valor médio em reais.</p>
+      <div id="grafico" class="area" aria-hidden="true" hidden></div>
+      <p id="estado-grafico" role="status">Use a tabela abaixo para consultar os valores.</p>
+    </section>
+    <section aria-labelledby="titulo-mapa">
+      <h2 id="titulo-mapa">Volume por área</h2>
+      <p>A altura representa o número de vendas. Arraste com o botão direito ou com dois dedos para inclinar o mapa.</p>
+      <div id="mapa" class="area" aria-hidden="true" hidden></div>
+      <p id="estado-mapa" role="status">Use a tabela abaixo para consultar os valores.</p>
+    </section>
+  </div>
+  <table>
+    <caption>Valores por loja</caption>
+    <thead><tr><th scope="col">Loja</th><th scope="col">Vendas</th><th scope="col">Itens por venda</th><th scope="col">Valor médio</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts-gl@2.0.9/dist/echarts-gl.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/deck.gl@9.4.2/dist.min.js"></script>
+<script>
+  // Métricas das lojas 0001 a 0003 de generate(42), após deduplicar vendas.
+  const lojas = [
+    {codigo: '0001', vendas: 1166, itens: 2.92, valor: 1491.35, centro: [-46.66, -23.55]},
+    {codigo: '0002', vendas: 1193, itens: 3.05, valor: 1577.81, centro: [-46.62, -23.54]},
+    {codigo: '0003', vendas: 1033, itens: 3.04, valor: 1506.22, centro: [-46.64, -23.58]}
+  ];
+  const decimal = new Intl.NumberFormat('pt-BR', {maximumFractionDigits: 2});
+  const moeda = new Intl.NumberFormat('pt-BR', {style: 'currency', currency: 'BRL'});
+  for (const loja of lojas) {
+    const linha = document.querySelector('tbody').insertRow();
+    for (const texto of [loja.codigo, decimal.format(loja.vendas), decimal.format(loja.itens), moeda.format(loja.valor)]) {
+      linha.insertCell().textContent = texto;
+    }
+  }
+
+  async function mostrar(id, inicializar) {
+    const area = document.getElementById(id);
+    const estado = document.getElementById('estado-' + id);
+    try {
+      area.hidden = false;
+      await inicializar(area);
+      estado.hidden = true;
+    } catch (erro) {
+      area.hidden = true;
+      estado.textContent = 'Visual 3D indisponível. Consulte os valores na tabela.';
+      console.warn(id, erro.message);
+    }
+  }
+
+  function temWebGL(tipo) {
+    const contexto = document.createElement('canvas').getContext(tipo);
+    contexto?.getExtension('WEBGL_lose_context')?.loseContext();
+    return Boolean(contexto);
+  }
+
+  mostrar('grafico', area => {
+    if (!window.echarts || !temWebGL('webgl')) throw new Error('ECharts ou WebGL indisponível');
+    if (!echarts.SeriesModel.hasClass('series.scatter3D')) throw new Error('ECharts GL indisponível');
+    const cor = getComputedStyle(area).color;
+    const eixo = (nome, min, max) => ({
+      name: nome, min, max, nameGap: 42, splitNumber: 4, type: 'value', nameTextStyle: {color: cor, fontSize: 13},
+      axisLabel: {color: cor, formatter: n => n === min ? "" : decimal.format(n)},
+      axisLine: {lineStyle: {color: cor}}
+    });
+    const grafico = echarts.init(area, null, {locale: 'PT-br'});
+    grafico.setOption({
+      animation: false,
+      tooltip: {renderMode: 'richText', formatter: ({data: {name, value}}) =>
+        'Loja ' + name + '\nVendas: ' + decimal.format(value[0]) +
+        '\nItens por venda: ' + decimal.format(value[1]) + '\nValor médio: ' + moeda.format(value[2])},
+      grid3D: {boxWidth: 110, boxDepth: 75, viewControl: {autoRotate: false, distance: 275}},
+      xAxis3D: eixo('X', 900, 1300), yAxis3D: eixo('Y', 2.8, 3.2),
+      zAxis3D: eixo('Z', 1400, 1600),
+      series: [{type: 'scatter3D', symbolSize: 14, itemStyle: {color: '#3589e3', opacity: 1},
+        data: lojas.map(l => ({name: l.codigo, value: [l.vendas, l.itens, l.valor]}))}]
+    });
+    new ResizeObserver(() => grafico.resize()).observe(area);
+  });
+
+  mostrar('mapa', area => {
+    if (!window.deck || !temWebGL('webgl2')) throw new Error('deck.gl ou WebGL 2 indisponível');
+    const feicoes = lojas.map(({centro: [lng, lat], codigo, vendas}) => {
+      const oeste = lng - .012, leste = lng + .012, sul = lat - .008, norte = lat + .008;
+      return {type: 'Feature', properties: {codigo, vendas},
+        geometry: {type: 'Polygon', coordinates: [[[oeste, sul], [leste, sul],
+          [leste, norte], [oeste, norte], [oeste, sul]]]}};
+    });
+    return new Promise((pronto, falhou) => {
+      new deck.Deck({
+        parent: area, views: new deck.MapView(), controller: true,
+        initialViewState: {longitude: -46.64, latitude: -23.556, zoom: 11.15, pitch: 48, bearing: -18},
+        getTooltip: ({object}) => object && {text: 'Loja ' + object.properties.codigo +
+          '\nVendas: ' + decimal.format(object.properties.vendas)},
+        layers: [
+          new deck.PolygonLayer({
+            id: 'contorno-ilustrativo',
+            data: [[[-46.689, -23.55], [-46.675, -23.526], [-46.631, -23.522],
+              [-46.602, -23.531], [-46.602, -23.566], [-46.62, -23.571],
+              [-46.615, -23.592], [-46.654, -23.602], [-46.678, -23.573]]],
+            getPolygon: poligono => poligono, getFillColor: [112, 152, 180, 85],
+            getLineColor: [112, 152, 180, 255], lineWidthMinPixels: 1
+          }),
+          new deck.GeoJsonLayer({
+            id: 'areas', data: {type: 'FeatureCollection', features: feicoes},
+            pickable: true, extruded: true, getElevation: f => f.properties.vendas,
+            elevationScale: 1.35, getFillColor: [40, 117, 204, 255]
+          })
+        ],
+        onAfterRender: pronto,
+        onError: falhou
+      });
+    });
+  });
+</script>
+</body>
+</html>

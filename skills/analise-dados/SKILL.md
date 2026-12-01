@@ -11,7 +11,7 @@ O objetivo é responder a uma pergunta de negócio com números que se sustentam
 |---|---|
 | Séries temporais (tendência, sazonalidade, previsão, anomalias) | skill `series-temporais` |
 | Power BI: modelo semântico, DAX, Power Query, MCP, PBIP | skill `power-bi-mcp` |
-| Painel HTML interativo local, com filtros | skill `dashboard-html` |
+| Painel HTML com filtros, mapas interativos ou gráficos 3D | skill `dashboard-html` |
 | Qualidade e limpeza | [references/qualidade-e-limpeza.md](references/qualidade-e-limpeza.md) |
 | Cruzamento e conciliação | [references/cruzamento-e-conciliacao.md](references/cruzamento-e-conciliacao.md) |
 | Estatística, experimentos e causalidade | [references/estatistica.md](references/estatistica.md) |

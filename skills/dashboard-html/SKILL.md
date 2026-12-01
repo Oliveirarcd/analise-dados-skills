@@ -1,6 +1,6 @@
 ---
 name: dashboard-html
-description: Gera painéis (dashboards) HTML interativos de arquivo único para abrir localmente no navegador, sem servidor e sem internet — filtros de período e por dimensão com busca, filtro cruzado ao clicar, KPIs animados com variação contra o período anterior, visão 3D interativa, evolução no tempo com granularidade, rankings, tabela-resumo, tabela de detalhe com busca/ordenação/paginação, exportação CSV, tema claro/escuro e impressão. Use sempre que o usuário pedir um painel, dashboard, visualização interativa, relatório visual em HTML, "algo para abrir no navegador", "para mandar para o gestor filtrar", ou quiser explorar CSV/Excel com filtros sem Power BI.
+description: Gera painéis (dashboards) HTML interativos de arquivo único para abrir localmente no navegador, sem servidor e sem internet — filtros de período e por dimensão com busca, filtro cruzado ao clicar, KPIs animados com variação contra o período anterior, visão 3D interativa, mapas 3D com deck.gl e gráficos com Apache ECharts em HTML sob medida, evolução no tempo com granularidade, rankings, tabela-resumo, tabela de detalhe com busca/ordenação/paginação, exportação CSV, tema claro/escuro e impressão. Use sempre que o usuário pedir um painel, dashboard, visualização interativa, relatório visual em HTML, "algo para abrir no navegador", "para mandar para o gestor filtrar", ou quiser explorar CSV/Excel com filtros sem Power BI.
 ---
 
 # Dashboard HTML local
@@ -37,7 +37,7 @@ Agregações: `soma`, `media`, `contagem` (não nulos), `min`, `max`, `distintos
 - Texto para gente ler: nomes de coluna viram rótulos (`cod_loja` vira "Cód. loja", `id_venda` vira "ID venda"; nome com maiúscula ou espaço fica como está), meses em português (jan/24, T1/24), milhar também nos eixos (1.400, 15.000), botões dos gráficos em português e contraste de pelo menos 4,5:1 nos dois temas. O CSV do detalhe mantém os nomes originais das colunas.
 - Cabe no celular: sem rolagem para o lado a 390 px, KPIs em duas colunas e visão 3D com câmera mais afastada e sem a escala de cor.
 
-## Por que 3D só nesse cartão
+## 3D no gerador padrão
 
 Barra, pizza ou linha em 3D distorcem a leitura: a perspectiva faz itens iguais parecerem diferentes. Por isso os gráficos de leitura continuam planos, e o 3D fica no cartão em que a terceira dimensão carrega dado de verdade (período × item × valor). Se o usuário pedir 3D num ranking ou numa pizza, explique isso e ofereça a visão 3D.
 
@@ -57,4 +57,6 @@ Até `--max-linhas` (200 mil por padrão) o painel guarda as linhas. Acima disso
 
 ## Quando ir além do gerador
 
-Para layout sob medida (vários painéis, mapas, gráficos de dispersão, metas), escreva um HTML próprio partindo deste: o modelo de dados embutido (`const D`) e as funções `filtered`, `aggregate` e `groupBy` do script são reaproveitáveis. Siga a skill `dataviz` para cores e acessibilidade e o checklist de qualidade visual em `../analise-dados/references/visualizacao-e-entrega.md`, e confira o HTML próprio com `conferir_painel.py` do mesmo jeito. Para um painel publicado e atualizado automaticamente na empresa, use a skill `power-bi-mcp`.
+Para mapas geográficos interativos, use deck.gl em um HTML sob medida. Para dispersão ou superfícies 3D com três dimensões informativas, use Apache ECharts com ECharts GL. O [guia de visualizações 3D](references/visualizacoes-3d.md) traz um exemplo completo, critérios de escolha e orientação para usar sem internet.
+
+Para outros layouts sob medida (vários painéis, metas), escreva um HTML próprio partindo deste: o modelo de dados embutido (`const D`) e as funções `filtered`, `aggregate` e `groupBy` do script são reaproveitáveis. Siga a skill `dataviz` para cores e acessibilidade e o checklist de qualidade visual em `../analise-dados/references/visualizacao-e-entrega.md`, e confira o HTML próprio com `conferir_painel.py` do mesmo jeito. Para um painel publicado e atualizado automaticamente na empresa, use a skill `power-bi-mcp`.

@@ -2,6 +2,13 @@
 
 O que mudou em cada versão. A política de versões (quando sobe o número maior, o menor ou a correção) está em [docs/manutencao.md](docs/manutencao.md). Para atualizar a sua instalação, veja "Como atualizar" no [README](README.md).
 
+## 1.2.0 — não publicada
+
+### Acrescentado
+
+- A skill `dashboard-html` encaminha mapas interativos para deck.gl e gráficos de dispersão 3D para Apache ECharts com ECharts GL.
+- Exemplo HTML com áreas em relevo, gráfico tridimensional e tabela de valores. O guia cobre validação geográfica, funcionamento offline e alternativa quando o navegador não renderiza WebGL.
+
 ## 1.1.1 — 17/11/2026
 
 ### Corrigido

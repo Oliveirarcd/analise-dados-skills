@@ -97,6 +97,8 @@ O que cada um mostra com esses dados:
 
 [exemplos/painel_exemplo.html](exemplos/painel_exemplo.html) é um painel pronto. Baixe o arquivo e abra no navegador. Essa versão carrega o Plotly da internet; a versão gerada sem `--cdn` funciona offline.
 
+[Visualizações 3D](skills/dashboard-html/assets/visualizacoes-3d.html) é um segundo exemplo para baixar e abrir no navegador. Mostra um gráfico de dispersão com Apache ECharts e um mapa com áreas em relevo com deck.gl. O exemplo carrega as bibliotecas pela internet. O [guia 3D](skills/dashboard-html/references/visualizacoes-3d.md) explica como adaptar os visuais e preparar uma entrega offline.
+
 ## Como pedir ao Claude
 
 Não é preciso citar a skill. Exemplos de pedidos que ativam cada uma:
